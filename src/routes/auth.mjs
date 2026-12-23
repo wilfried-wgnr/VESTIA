@@ -6,6 +6,7 @@ import { newUser } from "../models.mjs";
 import { db, saveDb } from "../db.mjs";
 import { json, redirect, readBody, readForm, parseCookies, sessionCookie, clearCookie, oauthCookie } from "../http.mjs";
 import { sanitize } from "../shape.mjs";
+import { locate } from "../geo.mjs";
 
 export async function authRoutes({ req, res, url, method, p }) {
   if (p === "/api/auth/signup" && method === "POST") return signup(req, res);
@@ -29,6 +30,7 @@ async function signup(req, res) {
   const u = newUser({ email, passwordHash: hashPassword(pw), name, role, sport: String(b.sport || "Multi-sport"), city: String(b.city || "") });
   db.users.push(u);
   saveDb();
+  await locate(u);
   return json(res, 201, { user: sanitize(u) }, sessionCookie(u));
 }
 

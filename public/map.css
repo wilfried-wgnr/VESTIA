@@ -1,0 +1,6 @@
+/* isolation : les calques de Leaflet ne doivent pas passer au-dessus de l'en-tête. */
+.activity-map{position:relative;isolation:isolate;height:260px;margin-top:12px;border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden;background:var(--bg)}
+.activity-map .leaflet-container{width:100%;height:100%;cursor:pointer;font-family:var(--font)}
+.activity-map .map{height:100%;margin:0;border:0}
+#real-map{isolation:isolate;font-family:var(--font)}
+@media(max-width:900px){.activity-map{height:200px}}

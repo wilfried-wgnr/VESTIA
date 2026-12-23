@@ -13,6 +13,9 @@ export async function stravaRoutes({ req, res, url, method, p }) {
     const u = getSessionUser(req);
     if (!u) return redirect(res, "/");
     if (!STRAVA_CLIENT_ID) return redirect(res, "/?strava_error=config");
+    // L'interface demande l'accord avant d'envoyer consent=1 (publication et fréquence cardiaque).
+    if (url.searchParams.get("consent") !== "1") return redirect(res, "/?strava_error=consent");
+    u.stravaConsentAt = nowIso();
     const state = uid();
     db.oauthStates = db.oauthStates.filter(s => !isExpired(s));
     db.oauthStates.push({ state, userId: u.id, provider: "strava", createdAt: nowIso() });
@@ -54,7 +57,7 @@ export async function stravaRoutes({ req, res, url, method, p }) {
   if (p === "/api/strava/disconnect" && method === "POST") {
     const u = requireUser(req);
     await revokeStrava(u);
-    Object.assign(u, { stravaConnected: false, stravaAccessToken: null, stravaRefreshToken: null, stravaTokenExpiresAt: null, stravaAthleteId: null });
+    Object.assign(u, { stravaConnected: false, stravaAccessToken: null, stravaRefreshToken: null, stravaTokenExpiresAt: null, stravaAthleteId: null, stravaConsentAt: null });
     saveDb();
     return json(res, 200, { ok: true });
   }

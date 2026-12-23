@@ -6,29 +6,38 @@
 <p>Dernière mise à jour : 23 décembre 2026. VESTIA est une version de démonstration.</p>
 
 <h2>Responsable du traitement</h2>
-<p>[À COMPLÉTER : nom, adresse et email de contact]</p>
+<ul>
+<li>Nom : {{LEGAL_NAME}}</li>
+<li>Adresse : {{LEGAL_ADDRESS}}</li>
+<li>Email : {{LEGAL_EMAIL}}</li>
+</ul>
 
 <h2>Données enregistrées</h2>
 <ul>
-<li><strong>Compte :</strong> nom, email, empreinte du mot de passe, rôle, sport, ville, date de création, date d'acceptation de cette politique.</li>
+<li><strong>Compte :</strong> nom, email, empreinte du mot de passe, rôle, sport, ville et position de cette ville, date de création, date d'acceptation de cette politique.</li>
 <li><strong>Profil :</strong> titre, biographie, photo, club, rayon de recherche, réglage de confidentialité.</li>
 <li><strong>Activités sportives :</strong> titre, description, date, lieu, position de départ, trace GPS, distance, durée, dénivelé, vitesse, calories, puissance et score.</li>
 <li><strong>Fréquence cardiaque :</strong> moyenne et maximale, si l'activité importée en contient. Cette information peut constituer une donnée de santé.</li>
 <li><strong>Échanges :</strong> publications, images, commentaires, réactions, publications enregistrées, signalements et messages privés avec leur état de lecture.</li>
 <li><strong>Clubs :</strong> clubs créés et annonces publiées.</li>
 <li><strong>Connexion avec Google ou Apple :</strong> identifiant fourni par le service, nom, email et, pour Google, lien vers la photo.</li>
-<li><strong>Strava, si tu le relies :</strong> identifiant d'athlète, jetons d'accès et jusqu'à 50 activités récentes par import, y compris celles réglées en privé sur Strava. Une activité importée est publiée sur VESTIA.</li>
+<li><strong>Strava, si tu le relies :</strong> identifiant d'athlète, jetons d'accès, date de ton accord et jusqu'à 50 activités récentes par import, y compris celles réglées en privé sur Strava. Une activité importée est publiée sur VESTIA. Si tu la supprimes, son identifiant est conservé pour ne pas la réimporter.</li>
 </ul>
 
 <h2>Utilisation des données</h2>
-<p>Elles servent à gérer le compte, afficher le profil et le fil d'actualité, calculer les statistiques, transmettre les messages et traiter les signalements. Le fil est trié selon la performance, la proximité, la date et les réactions.</p>
-<p>Base légale : [À COMPLÉTER ET À VALIDER, en particulier pour la fréquence cardiaque].</p>
+<p>Elles servent à gérer le compte, afficher le profil et le fil d'actualité, calculer les statistiques et les distances, transmettre les messages et traiter les signalements. Le fil est trié selon la performance, la proximité, la date et les réactions.</p>
+<p>Bases légales :</p>
+<ul>
+<li><strong>Fonctionnement du service :</strong> exécution des conditions d'utilisation acceptées par l'utilisateur.</li>
+<li><strong>Sécurité et modération :</strong> intérêt légitime à protéger le service et ses utilisateurs.</li>
+<li><strong>Liaison Strava et fréquence cardiaque :</strong> consentement, demandé avant la liaison. Pour le retirer, déconnecte Strava, puis supprime les activités concernées.</li>
+</ul>
 
 <h2>Qui voit quoi</h2>
 <ul>
 <li><strong>Utilisateurs connectés :</strong> profil, publications, statistiques et activités, y compris la fréquence cardiaque.</li>
 <li><strong>Correspondants :</strong> messages de la conversation.</li>
-<li><strong>Administrateurs :</strong> informations de compte, dont l'email. La personne qui gère le serveur peut techniquement accéder à toute la base.</li>
+<li><strong>Administrateurs :</strong> informations de compte, dont l'email, et signalements avec le nom de leur auteur. La personne qui gère le serveur peut techniquement accéder à toute la base.</li>
 </ul>
 
 <h2>Départ et arrivée des activités</h2>
@@ -36,11 +45,12 @@
 <p>Le masquage ne concerne pas les textes ni les images : évite d'y indiquer ton adresse.</p>
 
 <h2>Services externes</h2>
-<p>Ces services reçoivent au moins l'adresse IP de ton navigateur :</p>
+<p>Le serveur de VESTIA envoie le nom de ta ville à <strong>geo.api.gouv.fr</strong>, un service public français, pour obtenir sa position. Ton nom et ton adresse IP ne sont pas transmis.</p>
+<p>Les services suivants reçoivent au moins l'adresse IP de ton navigateur :</p>
 <ul>
 <li><strong>Google Fonts :</strong> police d'écriture, à chaque visite de l'application.</li>
 <li><strong>unpkg :</strong> bibliothèque de cartes Leaflet, à chaque visite de l'application.</li>
-<li><strong>OpenStreetMap :</strong> fond de carte, quand tu ouvres une carte. La zone affichée est alors transmise.</li>
+<li><strong>OpenStreetMap :</strong> fond de carte, dès qu'une activité avec une carte s'affiche, par exemple dans le fil. La zone affichée est alors transmise.</li>
 <li><strong>Google, Apple et Strava :</strong> si tu utilises leur connexion. Une photo de profil Google est chargée depuis les serveurs de Google.</li>
 </ul>
 
@@ -52,14 +62,14 @@
 <p>VESTIA ne dépose pas de cookie publicitaire ni de mesure d'audience.</p>
 
 <h2>Durée de conservation</h2>
-<p>Les données sont conservées jusqu'à la suppression du compte. [À COMPLÉTER : durée pour les comptes inactifs et les sauvegardes]</p>
+<p>Les données sont conservées jusqu'à la suppression du compte. Une publication supprimée est effacée tout de suite, avec son activité, ses commentaires et ses réactions. Dans cette version de démonstration, les comptes inactifs ne sont pas supprimés automatiquement et l'application ne crée pas de sauvegarde.</p>
 
 <h2>Suppression du compte</h2>
 <p>Elle se fait depuis la page Profil, après confirmation. Le profil, les activités, les publications, les commentaires, les réactions, les signalements et les messages envoyés sont effacés de la base. VESTIA demande aussi à Strava de retirer son accès.</p>
 <p>Restent en place, sans lien avec un profil : les messages reçus de tes correspondants, les clubs créés et leurs annonces.</p>
 
 <h2>Tes droits</h2>
-<p>Tu peux consulter et modifier ton profil, exporter tes données ou supprimer ton compte depuis la page Profil. Pour toute autre demande d'accès, de rectification, d'effacement, d'opposition ou de limitation : [À COMPLÉTER : email de contact]. Tu peux aussi adresser une réclamation à la <a href="https://www.cnil.fr">CNIL</a>.</p>
+<p>Tu peux consulter et modifier ton profil, exporter tes données ou supprimer ton compte depuis la page Profil. Pour toute autre demande d'accès, de rectification, d'effacement, d'opposition ou de limitation, email de contact : {{LEGAL_EMAIL}}. Tu peux aussi adresser une réclamation à la <a href="https://www.cnil.fr">CNIL</a>.</p>
 
 <h2>Sécurité</h2>
 <p>Les mots de passe sont hachés et les jetons Strava chiffrés. Les autres données, dont les messages privés, ne sont pas chiffrées dans la base.</p>

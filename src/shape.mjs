@@ -19,13 +19,28 @@ export function publicUser(u) {
 }
 export function shapeComment(c) { return { id: c.id, text: c.text, createdAt: c.createdAt, author: publicUser(db.users.find(u => u.id === c.userId)) }; }
 
+// Une publication se supprime par son auteur ou par un admin.
+export function canDeletePost(post, user) { return Boolean(user) && (user.role === "admin" || user.id === post.userId); }
+
 function postRelevance(post, act, need, dist, reactionCount, commentCount) {
   const age = (Date.now() - new Date(post.createdAt).getTime()) / 86400000;
   const recency = age <= 1 ? 100 : age <= 7 ? 80 : age <= 30 ? 50 : 20;
   const engagement = Math.min(100, reactionCount * 8 + commentCount * 12);
   const performance = act ? act.performanceScore || 60 : need ? 70 : 50;
-  const proximity = dist <= 0.2 ? 100 : Math.max(0, 100 - dist);
+  // Distance inconnue : valeur neutre.
+  const proximity = dist == null ? 50 : dist <= 0.2 ? 100 : Math.max(0, 100 - dist);
   return Math.round(performance * .4 + proximity * .25 + recency * .2 + engagement * .15);
+}
+
+// Distance entre le lecteur et la publication, ou null si une position manque.
+function postDistance(cur, activity, radius, club, author) {
+  if (!cur) return null;
+  if (activity && activity.lat != null && activity.lng != null) {
+    if (!radius) return distanceKm(cur, activity);
+    const d = distanceKm(cur, approximatePosition(activity));
+    return d == null ? null : Math.round(d);
+  }
+  return distanceKm(cur, club && club.lat != null ? club : author);
 }
 
 export function shapePost(post, cur) {
@@ -40,11 +55,7 @@ export function shapePost(post, cur) {
   const mine = cur ? reactions.find(r => r.userId === cur.id) : null;
 
   const radius = activity ? maskRadius(activity, author, cur) : 0;
-  let distance = 0;
-  if (cur) {
-    if (activity && activity.lat != null && activity.lng != null) distance = radius ? Math.round(distanceKm(cur, approximatePosition(activity))) : distanceKm(cur, activity);
-    else distance = distanceKm(cur, need && club && club.lat != null ? club : author || {});
-  }
+  const distance = postDistance(cur, activity, radius, club, author);
 
   return {
     ...post,
@@ -56,7 +67,7 @@ export function shapePost(post, cur) {
     relevance: postRelevance(post, activity, need, distance, reactions.length, comments.length),
     counts: { like: reactions.filter(r => r.type === "like").length, kudos: reactions.filter(r => r.type === "kudos").length, total: reactions.length },
     comments: comments.map(shapeComment),
-    currentUser: { liked: mine?.type === "like", kudoed: mine?.type === "kudos", saved }
+    currentUser: { liked: mine?.type === "like", kudoed: mine?.type === "kudos", saved, canDelete: canDeletePost(post, cur) }
   };
 }
 
