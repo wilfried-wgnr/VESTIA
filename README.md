@@ -3,9 +3,10 @@
 Plateforme de mise en relation entre athlètes, coachs, recruteurs, clubs et marques/sponsors.
 
 - Fil d'actualité trié selon le sport, la proximité et la performance
-- Import d'activités GPX et Strava, avec statistiques et carte
+- Import d'activités GPX et Strava, avec statistiques et carte OpenStreetMap
 - Départ et arrivée masqués pour les autres utilisateurs
 - Messagerie privée, clubs et recherche de bénévoles
+- Signalement et suppression des publications
 - Export des données et suppression du compte
 
 > Projet en développement, pas encore prêt pour une mise en ligne publique.
@@ -40,6 +41,8 @@ Toutes sont facultatives pour un essai local.
 | `PORT` | Port du serveur | `3000` |
 | `SESSION_SECRET` | Signe les sessions, 32 caractères minimum | Secret temporaire : tout le monde est déconnecté au redémarrage |
 | `ADMIN_PASSWORD` | Mot de passe admin, 8 caractères minimum | Généré au premier lancement |
+| `LEGAL_NAME`, `LEGAL_ADDRESS`, `LEGAL_EMAIL`, `LEGAL_PHONE` | Éditeur affiché dans les pages légales, à remplir avant la mise en ligne | « non renseigné » |
+| `LEGAL_HOST` | Nom, adresse et téléphone de l'hébergeur | « non renseigné » |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Connexion Google | Désactivée |
 | `GOOGLE_REDIRECT_URI` | Adresse de retour Google | `http://localhost:3000/api/auth/google/callback` |
 | `APPLE_CLIENT_ID` | Connexion Apple | Désactivée |
@@ -70,13 +73,20 @@ src/
   models.mjs          Forme des objets enregistrés
   security.mjs        Mots de passe, chiffrement, sessions
   privacy.mjs         Masquage du départ et de l'arrivée
+  geo.mjs             Position des villes (geo.api.gouv.fr, communes françaises)
+  legal.mjs           Informations des pages légales
   strava.mjs          Échanges avec Strava
   shape.mjs           Données envoyées au navigateur
   http.mjs            Requêtes, réponses, cookies
   utils.mjs           Fonctions communes
   routes/             Une page d'API par thème : auth, account, posts,
                       messages, users, clubs, strava, admin
-public/               Interface et pages légales
+public/
+  app.js              Interface principale
+  privacy.js          Zone de confidentialité et suppression du compte
+  map.js, map.css     Import GPX et cartes
+  community.js        Publications, clubs, signalements, Strava
+  *.html              Page d'accueil et pages légales
 ```
 
 ## Données
