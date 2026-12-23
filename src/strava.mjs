@@ -1,6 +1,6 @@
 // Échanges avec l'API Strava : jetons, import des activités, révocation.
 import { STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET } from "./config.mjs";
-import { uid, nowIso, numOrNull } from "./utils.mjs";
+import { uid, nowIso, numOrNull, cleanTrackpoints } from "./utils.mjs";
 import { encryptText, decryptText } from "./security.mjs";
 import { computeDerived } from "./models.mjs";
 import { db, saveDb } from "./db.mjs";
@@ -53,10 +53,12 @@ export async function pullStrava(user) {
   const acts = await stravaApi("/api/v3/athlete/activities?per_page=50", token);
   // Le compte a pu être supprimé pendant l'appel à Strava.
   if (!Array.isArray(acts) || !db.users.includes(user)) return 0;
+  // Activités supprimées de VESTIA : elles ne doivent pas revenir au prochain import.
+  const hidden = new Set(user.stravaHiddenIds || []);
   let imported = 0;
   for (const s of acts) {
     const externalId = String(s.id);
-    if (db.activities.some(a => a.externalId === externalId && a.userId === user.id)) continue;
+    if (hidden.has(externalId) || db.activities.some(a => a.externalId === externalId && a.userId === user.id)) continue;
     const start = Array.isArray(s.start_latlng) ? s.start_latlng : [];
     const km = Number(((s.distance || 0) / 1000).toFixed(2)), elevation = Math.round(s.total_elevation_gain || 0);
     const type = s.sport_type || s.type;
@@ -67,7 +69,7 @@ export async function pullStrava(user) {
       distanceKm: km, movingMinutes: Math.round((s.moving_time || 0) / 60), elapsedMinutes: Math.round((s.elapsed_time || 0) / 60), elevationGain: elevation,
       avgHr: numOrNull(s.average_heartrate), maxHr: numOrNull(s.max_heartrate), avgPower: numOrNull(s.average_watts), calories: numOrNull(s.calories),
       performanceScore: Math.min(99, Math.round(50 + km * 2 + elevation / 30)),
-      trackpoints: s.map?.summary_polyline ? decodePolyline(s.map.summary_polyline).slice(0, 700) : [], metrics: [], createdAt: nowIso()
+      trackpoints: s.map?.summary_polyline ? cleanTrackpoints(decodePolyline(s.map.summary_polyline)) : [], metrics: [], createdAt: nowIso()
     };
     computeDerived(a);
     db.activities.push(a);

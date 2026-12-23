@@ -6,6 +6,7 @@ import { db, saveDb } from "../db.mjs";
 import { json, readBody, requireUser, clearCookie } from "../http.mjs";
 import { sanitize } from "../shape.mjs";
 import { revokeStrava } from "../strava.mjs";
+import { locate } from "../geo.mjs";
 
 export async function accountRoutes({ req, res, method, p }) {
   if (p === "/api/me" && method === "GET") {
@@ -23,12 +24,16 @@ async function updateProfile(req, res) {
   // Toutes les validations passent avant la première modification.
   const avatar = b.avatar !== undefined ? parseImage(b.avatar) : u.avatar;
   if (b.privacyRadiusM !== undefined && !PRIVACY_RADII.includes(b.privacyRadiusM)) throw httpError(400, "Rayon de confidentialité invalide.");
+  const previousCity = u.city;
   ["name", "headline", "city", "bio"].forEach(k => { if (b[k] !== undefined) u[k] = String(b[k]); });
   u.avatar = avatar;
   if (b.privacyRadiusM !== undefined) u.privacyRadiusM = b.privacyRadiusM;
   const r = Number(b.radiusKm);
   if (Number.isFinite(r) && r > 0 && r <= 1000) u.radiusKm = r;
+  // L'ancienne position ne vaut plus rien si la ville change.
+  if (u.city !== previousCity) { u.lat = null; u.lng = null; }
   saveDb();
+  if (b.city !== undefined && u.lat == null) await locate(u);
   return json(res, 200, { user: sanitize(u) });
 }
 

@@ -3,6 +3,7 @@ import crypto from "node:crypto";
 import { MAX_IMAGE_LENGTH } from "./config.mjs";
 
 const IMAGE_DATA_URL = /^data:image\/(?:png|jpe?g|gif|webp|avif);base64,[A-Za-z0-9+/]+={0,2}$/;
+const MAX_TRACKPOINTS = 1000;
 
 export function uid() { return crypto.randomUUID(); }
 export function nowIso() { return new Date().toISOString(); }
@@ -25,11 +26,16 @@ export function parseImage(v) {
 export function safeHttpsUrl(v) { try { const u = new URL(v); return u.protocol === "https:" ? u.href : null; } catch { return null; } }
 // Image déjà stockée ou fournie par Google : data URL valide ou lien https.
 export function cleanStoredImage(v) { if (typeof v !== "string" || !v) return null; return IMAGE_DATA_URL.test(v) ? v : safeHttpsUrl(v); }
+
+// Une trace trop longue est allégée sur toute sa longueur, jamais coupée : le premier et le dernier point restent.
 export function cleanTrackpoints(v) {
   if (!Array.isArray(v)) return [];
-  return v.slice(0, 700)
+  const points = v
     .filter(p => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]) && Math.abs(p[0]) <= 90 && Math.abs(p[1]) <= 180)
     .map(p => [p[0], p[1]]);
+  if (points.length <= MAX_TRACKPOINTS) return points;
+  const step = (points.length - 1) / (MAX_TRACKPOINTS - 1);
+  return Array.from({ length: MAX_TRACKPOINTS }, (_, i) => points[Math.round(i * step)]);
 }
 
 export function metersBetween(lat1, lng1, lat2, lng2) {
@@ -37,8 +43,8 @@ export function metersBetween(lat1, lng1, lat2, lng2) {
   const h = Math.sin(rad(lat2 - lat1) / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(rad(lng2 - lng1) / 2) ** 2;
   return 6371000 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
 }
-// Distance en km arrondie à 0,1 ; 0 si une position est inconnue.
+// Distance en km arrondie à 0,1 ; null si une position est inconnue.
 export function distanceKm(a, b) {
-  if (!a || !b || a.lat == null || a.lng == null || b.lat == null || b.lng == null) return 0;
+  if (!a || !b || a.lat == null || a.lng == null || b.lat == null || b.lng == null) return null;
   return Math.round(metersBetween(a.lat, a.lng, b.lat, b.lng) / 100) / 10;
 }

@@ -3,6 +3,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { PORT, HOST, PUBLIC_DIR, GOOGLE_CLIENT_ID, APPLE_CLIENT_ID, STRAVA_CLIENT_ID } from "./src/config.mjs";
 import { json } from "./src/http.mjs";
+import { locateMissing } from "./src/geo.mjs";
+import { fillLegal, missingLegalFields } from "./src/legal.mjs";
 import { authRoutes } from "./src/routes/auth.mjs";
 import { stravaRoutes } from "./src/routes/strava.mjs";
 import { accountRoutes } from "./src/routes/account.mjs";
@@ -55,8 +57,9 @@ function serveStatic(res, url) {
       res.end("<h1>404</h1>");
       return;
     }
-    res.writeHead(200, { "Content-Type": MIME_TYPES[path.extname(full).toLowerCase()] || "application/octet-stream" });
-    res.end(content);
+    const ext = path.extname(full).toLowerCase();
+    res.writeHead(200, { "Content-Type": MIME_TYPES[ext] || "application/octet-stream" });
+    res.end(ext === ".html" ? fillLegal(content.toString("utf8")) : content);
   });
 }
 
@@ -72,4 +75,6 @@ const server = http.createServer((req, res) => {
 server.listen(PORT, HOST, () => {
   const mark = v => v ? "✅" : "❌";
   console.log(`\n🏃 VESTIA démarré sur http://localhost:${PORT}\n🔑 Google: ${mark(GOOGLE_CLIENT_ID)} | Apple: ${mark(APPLE_CLIENT_ID)} | Strava: ${mark(STRAVA_CLIENT_ID)}\n`);
+  if (missingLegalFields.length) console.warn(`⚠️  Pages légales incomplètes, à renseigner dans .env avant la mise en ligne : ${missingLegalFields.join(", ")}\n`);
+  locateMissing();
 });
